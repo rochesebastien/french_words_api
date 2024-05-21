@@ -6,8 +6,6 @@
 [![](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com)
 
 
-🎯 API URL - https://french-words-api.vercel.app/
-
 This API gives you access to all French language words (without accent).  
 It was made for another personal project that you can see here:
 
