@@ -2,60 +2,38 @@ const express = require('express');
 const router = express.Router();
 const WordRepository = require('../controllers/WordRepository');
 
-// get all the words
-router.get('/', async (req, res) => {
-    let currentTime = new Date().toLocaleString()
-    console.log(` \x1B[43m[LOGS API] : Route /words called (${currentTime})\x1B[0m`)
-    try {
-        let words = await WordRepository.getAllWords()
-        res.status(200).send(words);
-    } catch (error) {
-        res.status(400).send(error);
+// The list only changes with a deployment: let the CDN answer instead of the function
+const cached = (req, res, next) => {
+    res.set('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    next();
+};
+
+const parseLength = (req, res, next) => {
+    if (!/^\d{1,2}$/.test(req.params.length)) {
+        return res.status(400).send({ error: 'The length must be a number' });
     }
-})
+    req.wordLength = Number(req.params.length);
+    next();
+};
+
+// get all the words
+router.get('/', cached, (req, res) => res.send(WordRepository.getAllWords()));
 
 // get a random word
-router.get('/random/', async (req, res) => {
-    let currentTime = new Date().toLocaleString()
-    console.log(` \x1B[43m[LOGS API] : Route /words/random called (${currentTime}) \x1B[0m`)
-    try {
-        let random = await WordRepository.GetRandomWord()
-        res.send(random);
-    } catch (error) {
-        res.status(400).send(error);
-    }
-})
+router.get('/random', (req, res) => {
+    res.set('Cache-Control', 'no-store').send(WordRepository.getRandomWord());
+});
 
-// get a random word with lengh
-router.get('/random/:length', async (req, res) => {
-    let currentTime = new Date().toLocaleString()
-    console.log(` \x1B[43m[LOGS API] : Route /words/random/:length called (${currentTime}) \x1B[0m`)
-    try {
-        let length = parseInt(req.params.length);
-        if (!length) {
-            res.status(400).send("Error : you need to specify a length of word");
-        }
-        let random = await WordRepository.GetRandomWordWLength(length)
-        if (!random) {
-            res.status(400), send("Error can't get a random word of this length");
-        }
-        res.status(200).send(random);
-    } catch (error) {
-        res.status(400).send(error);
-    }
-})
+// get a random word with length
+router.get('/random/:length', parseLength, (req, res) => {
+    const word = WordRepository.getRandomWord(req.wordLength);
+    if (!word) return res.status(404).send({ error: 'No word of this length' });
+    res.set('Cache-Control', 'no-store').send(word);
+});
 
 // get the word(s) who have the same length
-router.get('/:length', async (req, res) => {
-    let currentTime = new Date().toLocaleString()
-    console.log(` \x1B[43m[LOGS API] : Route /words/:length called (${currentTime}) \x1B[0m`)
-    try {
-        let length = parseInt(req.params.length, 10); // Convertir la chaîne en nombre
-        let words = await WordRepository.getWordsOfLength(length);
-        res.status(200).send(words);
-    } catch (error) {
-        res.status(400).send(error);
-    }
+router.get('/:length', parseLength, cached, (req, res) => {
+    res.send(WordRepository.getWordsOfLength(req.wordLength));
 });
 
 module.exports = router;

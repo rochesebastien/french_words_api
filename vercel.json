@@ -3,23 +3,13 @@
   "builds": [
     {
       "src": "index.js",
-      "use": "@now/node"
+      "use": "@vercel/node"
     }
   ],
   "routes": [
     {
       "src": "/(.*)",
       "dest": "index.js"
-    }
-  ],
-  "crons": [
-    {
-      "path": "/day/word/update",
-      "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/day/suite/update",
-      "schedule": "0 0 * * *"
     }
   ]
 }

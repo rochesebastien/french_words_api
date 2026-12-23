@@ -1,39 +1,44 @@
 const express = require('express');
 const path = require('path');
 const cors = require('cors');
-const app = express();
+const helmet = require('helmet');
+const compression = require('compression');
 require('dotenv').config();
 
-
 // Routes
-const AuthRouter = require('./src/routers/auth')
 const DayRouter = require('./src/routers/day')
-const SuiteRouter = require('./src/routers/suite')
+const PlayRouter = require('./src/routers/play')
 const WordRouter = require('./src/routers/word')
 
-app.use(cors()); // avoid cors errors
-app.use(express.json());
+const app = express();
+
+// Public API: any origin may read it, no cookie or credential is involved
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({ methods: ['GET', 'POST'] }));
+app.use(compression()); // /words weighs more than the 4.5 MB Vercel allows for a response
+app.use(express.json({ limit: '2kb' }));
 
 //Front end
-app.use(express.static(path.join(__dirname, 'public'))); 
-app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+app.use(express.static(path.join(__dirname, 'public')));
 
 // routers
-app.use('/auth', AuthRouter);
-app.use('/day/word', DayRouter);
-app.use('/day/suite', SuiteRouter);
-app.use('/words/', WordRouter);
+app.use('/day', DayRouter);
+app.use('/play', PlayRouter);
+app.use('/words', WordRouter);
 
+app.use((req, res) => res.status(404).send({ error: 'Not found' }));
 
-// Putting the API on port 3000
-app.listen(process.env.API_PORT || 3000, () => {
-    console.log('------');
-    console.log('\x1B[45m Welcome to \x1B[1m French Words API v1 ! \x1b[0m  ');
-    console.log(`API is running on port \x1B[42m\x1B[31m ${process.env.API_PORT} \x1B[0m \x1B[0m `);
-    console.log('------');
-})
+// Details stay in the logs: the client only gets what it can act on
+app.use((err, req, res, next) => {
+    const status = err.status || 500;
+    if (status >= 500) console.error(err);
+    res.status(status).send({ error: status < 500 ? err.message : 'Internal error' });
+});
+
+if (require.main === module) {
+    const port = process.env.API_PORT || 3000;
+    app.listen(port, () => console.log(`French Words API is running on http://localhost:${port}`));
+}
 
 // Export the Express API
 module.exports = app;

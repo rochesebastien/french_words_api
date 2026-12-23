@@ -92,6 +92,10 @@
             color: #00ff00;
         }
 
+        .post {
+            color: #ffd166;
+        }
+
         .link {
             display: flex;
             align-items: center;
@@ -182,6 +186,26 @@
             <span class="type_req get">GET</span>
             <span class="url">/words/random/:length</span>
             <span class="desc_req">Get a random french word with length</span>
+        </a>
+        <a href="/play/day" class="request">
+            <span class="type_req get">GET</span>
+            <span class="url">/play/day</span>
+            <span class="desc_req">Get the word of the day to guess</span>
+        </a>
+        <a href="/play/suite" class="request">
+            <span class="type_req get">GET</span>
+            <span class="url">/play/suite</span>
+            <span class="desc_req">Get the suite of the day to guess</span>
+        </a>
+        <a href="/play/infinite?length=7" class="request">
+            <span class="type_req get">GET</span>
+            <span class="url">/play/infinite?length=7</span>
+            <span class="desc_req">Get a random word to guess</span>
+        </a>
+        <a href="https://github.com/rochesebastien/french_words_api#playing-a-puzzle" class="request">
+            <span class="type_req post">POST</span>
+            <span class="url">/play/guess</span>
+            <span class="desc_req">Check the guesses of a player</span>
         </a>
         <a href="/day/word" class="request">
             <span class="type_req get">GET</span>
