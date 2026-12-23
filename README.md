@@ -26,11 +26,13 @@ About 421,000 French words, inflected forms included, without accents.
 | `GET /play/day` | Word of the day to guess: `{ id, length, first, tries }` |
 | `GET /play/suite` | Suite of the day to guess: 5 puzzles, from 5 to 9 letters |
 | `GET /play/infinite?length=6&tries=6` | A random puzzle (`length` from 5 to 9, `tries` from 4 to 8) |
-| `POST /play/guess` | Checks the guesses of a puzzle |
+| `POST /play/guess` | The referee: marks each letter of the guesses (well placed, misplaced, absent) |
 | `GET /day/word` 🔒 | The word of the day itself (token required) |
 | `GET /day/suite` 🔒 | The suite of the day itself (token required) |
 
 The words of the day change at midnight, Paris time.
+
+The [home page](https://french-words-api.vercel.app) documents each route and lets you try it. It is drawn from [`public/openapi.json`](public/openapi.json), which you can also import in Postman or Insomnia.
 
 ### Playing a puzzle
 
