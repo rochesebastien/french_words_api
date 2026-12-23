@@ -5,21 +5,23 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js",
-    "build": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch index.js",
+    "test": "node --test",
+    "token": "node scripts/create-token.js",
+    "words:update": "node scripts/update-words.js"
   },
   "keywords": [],
   "author": "rochesebastien",
   "license": "ISC",
   "dependencies": {
-    "@supabase/supabase-js": "^2.38.4",
-    "cors": "^2.8.5",
-    "dotenv": "^16.3.1",
-    "express": "^4.18.2",
-    "fs": "^0.0.1-security",
-    "jsonwebtoken": "^9.0.2",
-    "nodemon": "^3.0.1",
-    "sqlite3": "^5.1.6"
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3"
+  },
+  "devDependencies": {
+    "dictionary-fr": "^3.0.0"
   }
 }
