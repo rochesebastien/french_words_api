@@ -7,23 +7,20 @@ require('dotenv').config();
 
 // Routes
 const DayRouter = require('./src/routers/day')
-const PlayRouter = require('./src/routers/play')
 const WordRouter = require('./src/routers/word')
 
 const app = express();
 
 // Public API: any origin may read it, no cookie or credential is involved
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ methods: ['GET', 'POST'] }));
+app.use(cors({ methods: ['GET'] }));
 app.use(compression()); // /words weighs more than the 4.5 MB Vercel allows for a response
-app.use(express.json({ limit: '2kb' }));
 
 //Front end
 app.use(express.static(path.join(__dirname, 'public')));
 
 // routers
 app.use('/day', DayRouter);
-app.use('/play', PlayRouter);
 app.use('/words', WordRouter);
 
 app.use((req, res) => res.status(404).send({ error: 'Not found' }));

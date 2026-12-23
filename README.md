@@ -21,31 +21,15 @@ About 421,000 French words, inflected forms included, without accents.
 | --- | --- |
 | `GET /words` | All the words |
 | `GET /words/:length` | All the words with this length |
-| `GET /words/random` | A random word |
-| `GET /words/random/:length` | A random word with this length |
-| `GET /play/day` | Word of the day to guess: `{ id, length, first, tries }` |
-| `GET /play/suite` | Suite of the day to guess: 5 puzzles, from 5 to 9 letters |
-| `GET /play/infinite?length=6&tries=6` | A random puzzle (`length` from 5 to 9, `tries` from 4 to 8) |
-| `POST /play/guess` | The referee: marks each letter of the guesses (well placed, misplaced, absent) |
-| `GET /day/word` 🔒 | The word of the day itself (token required) |
-| `GET /day/suite` 🔒 | The suite of the day itself (token required) |
+| `GET /words/random` | A random word (`?common=true` for an everyday word) |
+| `GET /words/random/:length` | Same, with this length |
+| `GET /words/exists/:word` | Tells if a word exists: `{ word, exists }` |
+| `GET /day/word` 🔒 | A word that changes every day (token required) |
+| `GET /day/suite` 🔒 | 5 words that change every day, from 5 to 9 letters (token required) |
 
 The words of the day change at midnight, Paris time.
 
 The [home page](https://french-words-api.vercel.app) documents each route and lets you try it. It is drawn from [`public/openapi.json`](public/openapi.json), which you can also import in Postman or Insomnia.
-
-### Playing a puzzle
-
-Send every guess since the first one; the server keeps nothing between two requests.
-
-```bash
-curl -X POST https://french-words-api.vercel.app/play/guess \
-  -H 'Content-Type: application/json' \
-  -d '{ "id": "day:2026-01-31", "guesses": ["maison", "mouton"] }'
-```
-
-- `{ "valid": false }`: one of the guesses is not in the dictionary
-- `{ "valid": true, "status": "playing", "marks": [["found", "absent", "exist", ...], ...] }`: `status` becomes `won` or `lost`, and `solution` is then added
 
 # Get started
 
@@ -85,7 +69,7 @@ npm run start
 - `npm run token -- <name> [duration]` : create an access token (valid 365 days by default). Changing `API_SECRET_KEY` revokes them all
 - `npm run words:update` : add the words of `dictionary-fr` and of `src/data/extra-words.txt` to `src/data/words.json`
 
-`src/data/answers.json` holds the common words the puzzles are picked from: remove or add a word there directly (it must also be in `words.json`).
+`src/data/common.json` holds the everyday words, used by `?common=true` and by the words of the day: remove or add a word there directly (it must also be in `words.json`).
 
 # Sources
 

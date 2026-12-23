@@ -228,6 +228,12 @@ input[type="number"] {
     max-width: 160px;
 }
 
+input[type="checkbox"] {
+    width: 1.4rem;
+    height: 1.4rem;
+    accent-color: #00ff00;
+}
+
 textarea {
     min-height: 130px;
     resize: vertical;

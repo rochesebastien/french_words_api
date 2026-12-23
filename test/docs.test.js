@@ -9,9 +9,10 @@ const operations = Object.entries(spec.paths).flatMap(([path, methods]) =>
     Object.entries(methods).map(([method, operation]) => ({ path, method, operation })));
 
 test('the documentation lists exactly the routes of the API', () => {
-    const routes = Object.entries({ '/words': 'word', '/play': 'play', '/day': 'day' }).flatMap(([prefix, file]) =>
-        require(`../src/routers/${file}`).stack.filter(layer => layer.route).map(({ route }) =>
-            `${Object.keys(route.methods)[0]} ${(prefix + route.path).replace(/\/$/, '').replace(/:(\w+)/g, '{$1}')}`));
+    const routes = Object.entries({ '/words': 'word', '/day': 'day' }).flatMap(([prefix, file]) =>
+        require(`../src/routers/${file}`).stack.filter(layer => layer.route).flatMap(({ route }) =>
+            [route.path].flat().map(path =>
+                `${Object.keys(route.methods)[0]} ${(prefix + path).replace(/\/$/, '').replace(/:(\w+)/g, '{$1}')}`)));
     assert.deepEqual(operations.map(({ path, method }) => `${method} ${path}`).sort(), routes.sort());
 });
 

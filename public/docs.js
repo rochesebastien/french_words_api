@@ -15,7 +15,7 @@ function el(tag, attributes = {}, ...children) {
 
 // "text with `code`" -> nodes
 const rich = (text) => text.split('`').map((part, i) => (i % 2 ? el('code', {}, part) : part));
-// Short arrays stay on one line: a row of marks reads like a row of the grid
+// Short arrays stay on one line
 const json = (value) => (typeof value === 'string' ? value : JSON.stringify(value, null, 2)
     .replace(/\[\n[^[\]{}]{1,120}\]/g, (array) => array.replace(/\n\s*/g, ' ')));
 
@@ -58,8 +58,10 @@ function responseOf([status, { description, content }]) {
 function tryIt(method, path, operation) {
     const { parameters = [], requestBody, security } = operation;
     const inputs = parameters.map(({ name, in: place, required, example, schema }) => {
-        const input = el('input', { name, value: example, required, type: 'number', min: schema.minimum, max: schema.maximum });
-        return { name, place, input };
+        const input = schema.type === 'boolean' ? el('input', { type: 'checkbox', checked: example })
+            : schema.type === 'integer' ? el('input', { type: 'number', value: example, required, min: schema.minimum, max: schema.maximum })
+            : el('input', { type: 'text', value: example, required, spellcheck: 'false' });
+        return { name, place, input, value: () => (schema.type === 'boolean' ? String(input.checked) : input.value) };
     });
     const body = requestBody && el('textarea', { spellcheck: 'false' });
     if (body) body.value = json(requestBody.content['application/json'].example);
@@ -67,9 +69,9 @@ function tryIt(method, path, operation) {
 
     function request() {
         const url = new URL(path.replace(/{(\w+)}/g, (_, name) =>
-            encodeURIComponent(inputs.find(input => input.name === name).input.value)), location.origin);
-        for (const { name, place, input } of inputs) {
-            if (place === 'query' && input.value) url.searchParams.set(name, input.value);
+            encodeURIComponent(inputs.find(input => input.name === name).value())), location.origin);
+        for (const { name, place, value } of inputs) {
+            if (place === 'query' && value()) url.searchParams.set(name, value());
         }
         const headers = {};
         if (body) headers['Content-Type'] = 'application/json';
@@ -160,7 +162,7 @@ document.getElementById('docs').replaceChildren(...spec.tags.flatMap(({ name, de
         .map(({ path, method, operation }) => endpoint(path, method, operation)),
 ]));
 
-// Each endpoint has its own link: /#guess opens the card
+// Each endpoint has its own link: /#wordExists opens the card
 function openFromHash() {
     const card = document.getElementById(location.hash.slice(1));
     if (card?.matches('.request')) {
