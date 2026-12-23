@@ -1,0 +1,492 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "French Words API",
+    "version": "2.0.0",
+    "description": "About 421,000 French words without accents, with words of the day."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Words",
+      "description": "The dictionary: lowercase words, without accents, inflected forms included."
+    },
+    {
+      "name": "Day",
+      "description": "Words that change every day at midnight, Paris time. A token is required: keep it on your server, never in a web page."
+    }
+  ],
+  "paths": {
+    "/words": {
+      "get": {
+        "tags": [
+          "Words"
+        ],
+        "operationId": "allWords",
+        "summary": "Get all the french words",
+        "description": "The whole dictionary in one array, sorted alphabetically. It weighs about 1 MB compressed and 6 MB once decompressed: keep it instead of calling this route again, and make sure your client accepts gzip.",
+        "responses": {
+          "200": {
+            "description": "Every word.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "example": [
+                  "a-cote",
+                  "a-cotes",
+                  "a-coup"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/words/{length}": {
+      "get": {
+        "tags": [
+          "Words"
+        ],
+        "operationId": "wordsOfLength",
+        "summary": "Get word(s) with this length",
+        "description": "Every word with exactly this number of letters (a hyphen counts as one). The array is empty when there is none.",
+        "parameters": [
+          {
+            "name": "length",
+            "in": "path",
+            "required": true,
+            "description": "Number of letters, 1 or 2 digits.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "example": 6
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching words.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "example": [
+                  "a-cote",
+                  "a-coup",
+                  "abacas"
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "The length is not a number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "The length must be a number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/words/exists/{word}": {
+      "get": {
+        "tags": [
+          "Words"
+        ],
+        "operationId": "wordExists",
+        "summary": "Check if a word exists",
+        "description": "Tells if a word is in the dictionary. Accents and uppercase letters do not matter: `Été` is read as `ete`.",
+        "parameters": [
+          {
+            "name": "word",
+            "in": "path",
+            "required": true,
+            "description": "The word to look for.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "maison"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Existence"
+                },
+                "example": {
+                  "word": "maison",
+                  "exists": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/words/random": {
+      "get": {
+        "tags": [
+          "Words"
+        ],
+        "operationId": "randomWord",
+        "summary": "Get a random french word",
+        "description": "Any word of the dictionary, rare ones and conjugated verbs included, unless you ask for a common one. The answer is plain text, not JSON.",
+        "parameters": [
+          {
+            "name": "common",
+            "in": "query",
+            "description": "Only pick among about 6,400 everyday words, from 5 to 9 letters, without conjugated forms.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The word.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "maison"
+              }
+            }
+          },
+          "400": {
+            "description": "`common` is neither true nor false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "\"common\" must be true or false"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/words/random/{length}": {
+      "get": {
+        "tags": [
+          "Words"
+        ],
+        "operationId": "randomWordOfLength",
+        "summary": "Get a random french word with length",
+        "description": "Same as /words/random, with a chosen number of letters. The answer is plain text, not JSON.",
+        "parameters": [
+          {
+            "name": "length",
+            "in": "path",
+            "required": true,
+            "description": "Number of letters, 1 or 2 digits.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99
+            },
+            "example": 6
+          },
+          {
+            "name": "common",
+            "in": "query",
+            "description": "Only pick among about 6,400 everyday words, from 5 to 9 letters, without conjugated forms.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "example": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The word.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "maison"
+              }
+            }
+          },
+          "400": {
+            "description": "The length is not a number, or `common` is neither true nor false.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "The length must be a number"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No word has this length.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "No word of this length"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/day/word": {
+      "get": {
+        "tags": [
+          "Day"
+        ],
+        "operationId": "dayWord",
+        "summary": "Get word of the day",
+        "description": "A common 6-letter word, the same for everybody. It does not come back before the whole list of common words has been used.",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An array with one row.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayWord"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "word": "maison",
+                    "changed_date": "2026-01-31"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "No token was sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is wrong or has expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid token"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no `API_SECRET_KEY`: it cannot pick a word.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Internal error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/day/suite": {
+      "get": {
+        "tags": [
+          "Day"
+        ],
+        "operationId": "daySuite",
+        "summary": "Get suite of words of the day",
+        "description": "Five common words, from 5 to 9 letters, the same for everybody.",
+        "security": [
+          {
+            "token": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One row per word, in order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DayWord"
+                  }
+                },
+                "example": [
+                  {
+                    "id": 1,
+                    "word": "table",
+                    "changed_date": "2026-01-31"
+                  },
+                  {
+                    "id": 2,
+                    "word": "bateau",
+                    "changed_date": "2026-01-31"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "No token was sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Access denied"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The token is wrong or has expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Invalid token"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The server has no `API_SECRET_KEY`: it cannot pick a word.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Internal error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Ask Roche Sébastien for a token."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "What went wrong."
+          }
+        }
+      },
+      "Existence": {
+        "type": "object",
+        "required": [
+          "word",
+          "exists"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "description": "The word, as you sent it."
+          },
+          "exists": {
+            "type": "boolean",
+            "description": "true when it is in the dictionary."
+          }
+        }
+      },
+      "DayWord": {
+        "type": "object",
+        "required": [
+          "id",
+          "word",
+          "changed_date"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Position, starting from 1."
+          },
+          "word": {
+            "type": "string",
+            "description": "The word."
+          },
+          "changed_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Day of the word, YYYY-MM-DD."
+          }
+        }
+      }
+    }
+  }
+}

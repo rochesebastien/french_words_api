@@ -4,235 +4,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free API of French words.">
     <link rel="shortcut icon" href="./assets/favicon.png" type="image/x-icon">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap">
+    <link rel="stylesheet" href="./docs.css">
+    <script type="module" src="./docs.js"></script>
     <title>French words API</title>
 </head>
 
 <body>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap');
-
-        * {
-            padding: 0;
-            margin: 0;
-        }
-
-        body {
-            width: 100%;
-            background-image: url('./assets/bg.png');
-            background-repeat: no-repeat;
-            background-size: cover;
-            background-attachment: fixed;
-            background-color: #C50907;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .bg {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background: rgba(0, 0, 0, 0.221);
-        }
-
-        .home {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 1rem;
-            width: 100%;
-            height: 100%;
-        }
-
-
-        #logo {
-            padding: 1.5rem;
-            max-width: 200px;
-        }
-
-        .request {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            background: rgba(128, 128, 128, 0.547);
-            padding: 1.5rem;
-            font-family: 'Montserrat', sans-serif;
-            border-radius: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.364);
-            text-decoration: none;
-            width: 50%;
-            transition: 0.3s ease-in-out;
-        }
-
-        .request:hover {
-            border: 2px solid rgb(19, 0, 127);
-        }
-
-        .type_req {
-            font-size: 1.5rem;
-
-        }
-
-        .url {
-            color: rgb(16, 7, 67);
-        }
-
-        .desc_req {
-            color: rgb(255, 255, 255);
-            float: right;
-        }
-
-        .get {
-            color: #00ff00;
-        }
-
-        .post {
-            color: #ffd166;
-        }
-
-        .link {
-            display: flex;
-            align-items: center;
-            font-family: 'Montserrat', sans-serif;
-            gap: 0.4rem;
-            padding: 0.5rem;
-        }
-
-        .link a{
-            color: black;
-            text-decoration: none;
-        }
-
-        .link img {
-            width: 48px;
-        }
-
-        .token {
-            position: absolute;
-            right: 2rem;
-            transform: scale(1.5);
-        }
-
-        .request:hover .token_info {
-            display: flex;
-        }
-
-        .token_info {
-            display: none;
-            position: absolute;
-            bottom: 100%;
-            left: -200%;
-            white-space: nowrap;
-            background-color: rgba(33, 33, 34, 0.733);
-            padding: 0.5rem;
-            border-radius: 25px;
-            font-size: 0.5rem;
-            color: white;
-            border: 2px solid white;
-        }
-
-        @media (max-width: 800px) {
-
-            #logo {
-                width: 50%;
-            }
-
-            .request {
-                display: flex;
-                flex-direction: column;
-                width: 80%;
-            }
-
-            .desc_req {
-                text-align: center;
-            }
-
-            .request {
-                gap: 0.2rem;
-            }
-
-            .token_info {
-                left: -250%;
-                display: flex;
-            }
-
-        }
-    </style>
     <div class="bg"></div>
-    <div class="home">
-        <img id="logo" src="./assets/logo.svg" alt="" srcset="">
-        <a href="/words" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/words</span>
-            <span class="desc_req">Get all the french words</span>
-        </a>
-        <a href="/words/6" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/words/:length</span>
-            <span class="desc_req">Get word(s) with this length</span>
-        </a>
-        <a href="/words/random" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/words/random</span>
-            <span class="desc_req">Get a random french word</span>
-        </a>
-        <a href="/words/random/6" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/words/random/:length</span>
-            <span class="desc_req">Get a random french word with length</span>
-        </a>
-        <a href="/play/day" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/play/day</span>
-            <span class="desc_req">Get the word of the day to guess</span>
-        </a>
-        <a href="/play/suite" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/play/suite</span>
-            <span class="desc_req">Get the suite of the day to guess</span>
-        </a>
-        <a href="/play/infinite?length=7" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/play/infinite?length=7</span>
-            <span class="desc_req">Get a random word to guess</span>
-        </a>
-        <a href="https://github.com/rochesebastien/french_words_api#playing-a-puzzle" class="request">
-            <span class="type_req post">POST</span>
-            <span class="url">/play/guess</span>
-            <span class="desc_req">Check the guesses of a player</span>
-        </a>
-        <a href="/day/word" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/day/word</span>
-            <span class="desc_req">Get word of the day</span>
-            <div class="token" title="Token Required">🔒
-                <span class="token_info">Token Required !</span>
-            </div>
-        </a>
-        <a href="/day/suite" class="request">
-            <span class="type_req get">GET</span>
-            <span class="url">/day/suite</span>
-            <span class="desc_req">Get suite of words of the day</span>
-            <div class="token" title="Token Required">🔒
-                <span class="token_info">Token Required !</span>
-            </div>
-        </a>
+    <main class="home">
+        <h1><img id="logo" src="./assets/logo.svg" alt="French words API"></h1>
 
+        <!-- Filled by docs.js from openapi.json -->
+        <div id="docs">
+            <noscript>JavaScript is needed to display the documentation. You can also read <a href="./openapi.json">openapi.json</a>.</noscript>
+        </div>
 
         <p class="link">
-            👋 
-            <a target="_blank" href="https://sebastien-roche.fr/"> - Roche Sébastien - </a> 
-            <a href="https://github.com/rochesebastien/french_words_api" target="_blank">
-                <img src="./assets/github.svg"alt="">
+            👋
+            <a target="_blank" rel="noopener" href="https://sebastien-roche.fr/"> - Roche Sébastien - </a>
+            <a href="https://github.com/rochesebastien/french_words_api" target="_blank" rel="noopener">
+                <img src="./assets/github.svg" alt="GitHub">
             </a>
+            <a href="./openapi.json" title="To import in Postman, Insomnia...">openapi.json</a>
         </p>
-    </div>
+    </main>
 </body>
 
 </html>
