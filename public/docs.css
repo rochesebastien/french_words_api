@@ -297,7 +297,7 @@ noscript a {
 
 .link img {
     display: block;
-    width: 48px;
+    width: 28px;
 }
 
 @media (max-width: 800px) {
